@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hausmeister App</title>
+  <style>
+    :root{
+      --bg:#f3f6fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --border:#dbe4f0;
+      --primary:#2563eb;
+      --success:#16a34a;
+      --warning:#d97706;
+      --danger:#dc2626;
+      --done:#7c3aed;
+      --closed:#0f766e;
+      --shadow:0 8px 24px rgba(15,23,42,.08);
+      --radius:16px;
+    }
+
+    *{
+      box-sizing:border-box;
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg,#eef4ff 0%, var(--bg) 100%);
+      color:var(--text);
+    }
+
+    .app{
+      max-width:1100px;
+      margin:0 auto;
+      padding:14px;
+    }
+
+    .header{
+      text-align:center;
+      margin-bottom:16px;
+    }
+
+    .header h1{
+      margin:10px 0 6px;
+      font-size:30px;
+    }
+
+    .header p{
+      margin:0;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+      margin-bottom:16px;
+    }
+
+    .hidden{
+      display:none !important;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      margin-bottom:12px;
+    }
+
+    label{
+      font-size:14px;
+      font-weight:700;
+    }
+
+    input, select, textarea, button{
+      width:100%;
+      font:inherit;
+      border-radius:12px;
+    }
+
+    input, select, textarea{
+      border:1px solid var(--border);
+      background:#fff;
+      padding:14px;
+      font-size:16px;
+      outline:none;
+      color:var(--text);
+      appearance:none;
+      -webkit-appearance:none;
+    }
+
+    textarea{
+      min-height:110px;
+      resize:vertical;
+    }
+
+    button{
+      border:none;
+      padding:14px 16px;
+      font-size:16px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+
+    button:hover{
+      transform:translateY(-1px);
+    }
+
+    .primary{background:var(--primary);color:#fff;}
+    .secondary{background:#e5e7eb;color:#111827;}
+    .accept{background:var(--success);color:#fff;}
+    .doneBtn{background:var(--done);color:#fff;}
+    .closeBtn{background:var(--closed);color:#fff;}
+    .danger{background:var(--danger);color:#fff;}
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .badge{
+      display:inline-block;
+      background:#dbeafe;
+      color:#1d4ed8;
+      padding:8px 12px;
+      border-radius:999px;
+      font-weight:700;
+      font-size:13px;
+    }
+
+    .small{
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    .info{
+      background:#eff6ff;
+      border:1px solid #bfdbfe;
+      color:#1d4ed8;
+      padding:12px 14px;
+      border-radius:12px;
+      margin-bottom:12px;
+      font-size:14px;
+    }
+
+    .warn{
+      background:#fff7ed;
+      border:1px solid #fed7aa;
+      color:#9a3412;
+      padding:12px 14px;
+      border-radius:12px;
+      margin-bottom:12px;
+      font-size:14px;
+    }
+
+    .actions{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-top:12px;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .stat{
+      background:#f8fafc;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      text-align:center;
+    }
+
+    .stat .value{
+      font-size:24px;
+      font-weight:700;
+    }
+
+    .stat .label{
+      font-size:13px;
+      color:var(--muted);
+      margin-top:4px;
+    }
+
+    .filters{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:8px;
+      margin-top:10px;
+    }
+
+    .filter-btn{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--border);
+      font-weight:700;
+      padding:12px;
+    }
+
+    .filter-btn.active{
+      background:var(--primary);
+      color:#fff;
+      border-color:var(--primary);
+    }
+
+    .tabs{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:8px;
+      margin-top:8px;
+    }
+
+    .tabs-areas{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:8px;
+      margin-top:8px;
+    }
+
+    .tab{
+      background:#ffffff;
+      color:#111827;
+      border:1px solid #cfd8e3;
+      border-radius:12px;
+      padding:14px 10px;
+      font-weight:700;
+      text-align:center;
+      min-height:52px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      user-select:none;
+    }
+
+    .tab.active{
+      background:var(--primary);
+      color:#ffffff;
+      border-color:var(--primary);
+    }
+
+    .task{
+      border:1px solid var(--border);
+      border-radius:14px;
+      overflow:hidden;
+      background:#fff;
+      margin-bottom:14px;
+      box-shadow:var(--shadow);
+    }
+
+    .task-head{
+      padding:16px;
+      border-bottom:1px solid #edf2f7;
+    }
+
+    .task-title{
+      margin:0 0 10px;
+      font-size:20px;
+      line-height:1.3;
+    }
+
+    .meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .tag-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:10px;
+    }
+
+    .pill{
+      display:inline-block;
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .normal{background:#e5e7eb;color:#374151;}
+    .schnell{background:#fef3c7;color:#92400e;}
+    .wichtig{background:#fee2e2;color:#991b1b;}
+
+    .offen{background:#fff7ed;color:#9a3412;}
+    .angenommen{background:#ecfdf5;color:#166534;}
+    .erledigt{background:#f5f3ff;color:#6d28d9;}
+    .abgeschlossen{background:#ecfeff;color:#155e75;}
+
+    .task-body{
+      padding:16px;
+    }
+
+    .description{
+      white-space:pre-wrap;
+      line-height:1.55;
+      margin-bottom:12px;
+    }
+
+    .photo{
+      width:100%;
+      max-height:260px;
+      object-fit:cover;
+      border-radius:12px;
+      border:1px solid var(--border);
+      margin:10px 0 12px;
+      cursor:pointer;
+    }
+
+    .task-actions{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-top:12px;
+    }
+
+    .empty{
+      text-align:center;
+      color:var(--muted);
+      padding:18px;
+      border:2px dashed var(--border);
+      border-radius:14px;
+      background:#fcfdff;
+    }
+
+    .image-modal{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.92);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+      padding:20px;
+    }
+
+    .image-modal.hidden{
+      display:none !important;
+    }
+
+    .image-modal-content{
+      max-width:100%;
+      max-height:100%;
+      border-radius:14px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.35);
+    }
+
+    .image-close{
+      position:absolute;
+      top:14px;
+      right:18px;
+      color:white;
+      font-size:34px;
+      font-weight:bold;
+      line-height:1;
+      cursor:pointer;
+    }
+
+    @media (max-width:900px){
+      .stats{grid-template-columns:repeat(2,1fr);}
+      .filters{grid-template-columns:repeat(2,1fr);}
+      .tabs-areas{grid-template-columns:repeat(2,1fr);}
+    }
+
+    @media (max-width:600px){
+      .tabs{grid-template-columns:repeat(2,1fr);}
+      .tabs-areas{grid-template-columns:1fr 1fr;}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>Hausmeister App</h1>
+      <p>Chef erstellt Aufgaben. Hausmeister-Büro übernimmt sie und Bilder lassen sich groß öffnen.</p>
+    </div>
+
+    <div id="storageWarning" class="warn hidden">
+      Lokale Speicherung ist auf diesem Gerät oder in dieser Vorschau eingeschränkt. Die App läuft trotzdem, aber Daten bleiben eventuell nicht dauerhaft gespeichert. Öffne die Datei am besten aus der Dateien-App oder in Safari.
+    </div>
+
+    <div id="loginView" class="card">
+      <div class="info">
+        Tipp: Diese Datei nicht direkt in der Mail-Vorschau benutzen. Erst in <strong>Dateien</strong> speichern und dann von dort öffnen.
+      </div>
+
+      <div class="field">
+        <label for="roleSelect">Rolle</label>
+        <select id="roleSelect">
+          <option value="chef">Chef</option>
+          <option value="hausmeisterbuero">Hausmeister Büro</option>
+        </select>
+      </div>
+
+      <div id="chefLoginFields">
+        <div class="field">
+          <label for="chefUser">Benutzername</label>
+          <input id="chefUser" type="text" value="chef" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="chefPassword">Passwort</label>
+          <input id="chefPassword" type="password" value="1234" autocomplete="off" />
+        </div>
+      </div>
+
+      <button id="loginBtn" type="button" class="primary">Einloggen</button>
+    </div>
+
+    <div id="appView" class="hidden">
+      <div class="card">
+        <div class="topbar">
+          <div>
+            <span id="roleBadge" class="badge"></span>
+            <div id="welcomeText" class="small" style="margin-top:10px"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="logoutBtn" type="button" class="secondary" style="width:auto">Logout</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="chefPanel" class="card">
+        <h3 style="margin-top:0">Neue Aufgabe</h3>
+
+        <div class="field">
+          <label for="title">Titel</label>
+          <input id="title" type="text" placeholder="z. B. Lampe im Flur reparieren" />
+        </div>
+
+        <div class="field">
+          <label for="priority">Priorität</label>
+          <select id="priority">
+            <option value="normal">Normal</option>
+            <option value="schnell">Schnell</option>
+            <option value="wichtig">Wichtig</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="date">Datum</label>
+          <input id="date" type="date" />
+        </div>
+
+        <div class="field">
+          <label for="description">Beschreibung</label>
+          <textarea id="description" placeholder="Beschreibung"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Bereich wählen</label>
+          <div id="bereichTabs" class="tabs-areas"></div>
+        </div>
+
+        <div class="field">
+          <label for="photo">Foto</label>
+          <input id="photo" type="file" accept="image/*" />
+        </div>
+
+        <div class="actions">
+          <button id="createTaskBtn" type="button" class="primary">Auftrag erstellen</button>
+          <button id="resetDataBtn" type="button" class="danger">Demo-Daten zurücksetzen</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Übersicht</h3>
+
+        <div class="stats">
+          <div class="stat">
+            <div id="statAll" class="value">0</div>
+            <div class="label">Gesamt</div>
+          </div>
+          <div class="stat">
+            <div id="statOpen" class="value">0</div>
+            <div class="label">Offen</div>
+          </div>
+          <div class="stat">
+            <div id="statAccepted" class="value">0</div>
+            <div class="label">Angenommen</div>
+          </div>
+          <div class="stat">
+            <div id="statDone" class="value">0</div>
+            <div class="label">Erledigt</div>
+          </div>
+          <div class="stat">
+            <div id="statClosed" class="value">0</div>
+            <div class="label">Abgeschlossen</div>
+          </div>
+        </div>
+
+        <div class="filters" id="filters"></div>
+      </div>
+
+      <div id="taskList"></div>
+    </div>
+  </div>
+
+  <div id="imageModal" class="image-modal hidden">
+    <span id="imageCloseBtn" class="image-close">✕</span>
+    <img id="imageModalImg" class="image-modal-content" src="" alt="Großansicht" />
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const STORAGE_KEY = "hausmeister_app_local_ios_v1";
+      const FILTERS = ["alle", "offen", "angenommen", "erledigt", "abgeschlossen"];
+      const bereiche = [
+        "Küche",
+        "Umkleide Damen",
+        "Umkleide Herren",
+        "Empfang",
+        "Vorraum",
+        "Club",
+        "Zimmer",
+        "Wellness",
+        "Vip"
+      ];
+      const workers = ["Rudi", "Nico", "Dali", "Mesut"];
+
+      const defaultData = {
+        users: {
+          chef: {
+            username: "chef",
+            password: "1234",
+            name: "Chef"
+          }
+        },
+        tasks: [
+          {
+            id: createId(),
+            title: "Lampe im Treppenhaus wechseln",
+            bereich: "Empfang",
+            priority: "schnell",
+            date: "2026-03-13",
+            description: "Die Lampe im 2. Stock ist defekt. Bitte prüfen und bei Bedarf austauschen.",
+            photo: "",
+            status: "offen",
+            accepted_by: "",
+            selected_worker: "",
+            created_at: new Date().toISOString(),
+            completed_at: "",
+            closed_at: ""
+          },
+          {
+            id: createId(),
+            title: "Wasserschaden im Keller kontrollieren",
+            bereich: "Wellness",
+            priority: "wichtig",
+            date: "2026-03-12",
+            description: "Feuchte Stelle an der Kellerwand prüfen und Ursache dokumentieren.",
+            photo: "",
+            status: "angenommen",
+            accepted_by: "Rudi",
+            selected_worker: "Rudi",
+            created_at: new Date().toISOString(),
+            completed_at: "",
+            closed_at: ""
+          }
+        ]
+      };
+
+      let memoryStore = null;
+      let storageAvailable = isStorageAvailable();
+      let appData = loadData();
+      let currentUser = null;
+      let currentFilter = "alle";
+      let selectedBereich = "";
+
+      const storageWarning = document.getElementById("storageWarning");
+      const loginView = document.getElementById("loginView");
+      const appView = document.getElementById("appView");
+      const roleSelect = document.getElementById("roleSelect");
+      const chefLoginFields = document.getElementById("chefLoginFields");
+      const chefUser = document.getElementById("chefUser");
+      const chefPassword = document.getElementById("chefPassword");
+      const loginBtn = document.getElementById("loginBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      const roleBadge = document.getElementById("roleBadge");
+      const welcomeText = document.getElementById("welcomeText");
+      const chefPanel = document.getElementById("chefPanel");
+
+      const titleInput = document.getElementById("title");
+      const priorityInput = document.getElementById("priority");
+      const dateInput = document.getElementById("date");
+      const descriptionInput = document.getElementById("description");
+      const photoInput = document.getElementById("photo");
+      const createTaskBtn = document.getElementById("createTaskBtn");
+      const resetDataBtn = document.getElementById("resetDataBtn");
+
+      const bereichTabs = document.getElementById("bereichTabs");
+      const filtersEl = document.getElementById("filters");
+      const taskList = document.getElementById("taskList");
+
+      const statAll = document.getElementById("statAll");
+      const statOpen = document.getElementById("statOpen");
+      const statAccepted = document.getElementById("statAccepted");
+      const statDone = document.getElementById("statDone");
+      const statClosed = document.getElementById("statClosed");
+
+      const imageModal = document.getElementById("imageModal");
+      const imageModalImg = document.getElementById("imageModalImg");
+      const imageCloseBtn = document.getElementById("imageCloseBtn");
+
+      if (!storageAvailable) {
+        storageWarning.classList.remove("hidden");
+      }
+
+      renderFilters();
+      renderBereichTabs();
+      toggleRoleFields();
+      bindEvents();
+
+      function createId() {
+        try {
+          return crypto.randomUUID();
+        } catch {
+          return "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
+        }
+      }
+
+      function isStorageAvailable() {
+        try {
+          const test = "__hausmeister_test__";
+          localStorage.setItem(test, "1");
+          localStorage.removeItem(test);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function loadData() {
+        if (storageAvailable) {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+              return structuredCloneSafe(defaultData);
+            }
+            return JSON.parse(raw);
+          } catch {
+            return structuredCloneSafe(defaultData);
+          }
+        }
+        if (!memoryStore) {
+          memoryStore = structuredCloneSafe(defaultData);
+        }
+        return memoryStore;
+      }
+
+      function saveData() {
+        if (storageAvailable) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          } catch {
+            storageAvailable = false;
+            storageWarning.classList.remove("hidden");
+            memoryStore = structuredCloneSafe(appData);
+          }
+        } else {
+          memoryStore = structuredCloneSafe(appData);
+        }
+      }
+
+      function structuredCloneSafe(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text ?? "";
+        return div.innerHTML;
+      }
+
+      function formatDate(dateStr) {
+        if (!dateStr) return "-";
+        return new Intl.DateTimeFormat("de-DE").format(new Date(dateStr + "T00:00:00"));
+      }
+
+      function formatDateTime(dateTime) {
+        if (!dateTime) return "";
+        return new Date(dateTime).toLocaleString("de-DE");
+      }
+
+      function bindEvents() {
+        roleSelect.addEventListener("change", toggleRoleFields);
+        loginBtn.addEventListener("click", login);
+        logoutBtn.addEventListener("click", logout);
+        createTaskBtn.addEventListener("click", createTask);
+        resetDataBtn.addEventListener("click", resetData);
+        imageCloseBtn.addEventListener("click", closeImageModal);
+        imageModal.addEventListener("click", function (e) {
+          if (e.target === imageModal) closeImageModal();
+        });
+      }
+
+      function toggleRoleFields() {
+        chefLoginFields.classList.toggle("hidden", roleSelect.value !== "chef");
+      }
+
+      function renderFilters() {
+        filtersEl.innerHTML = FILTERS.map(filter => `
+          <button type="button" class="filter-btn ${currentFilter === filter ? "active" : ""}" data-filter="${filter}">
+            ${capitalize(filter)}
+          </button>
+        `).join("");
+
+        filtersEl.querySelectorAll(".filter-btn").forEach(btn => {
+          btn.addEventListener("click", function () {
+            currentFilter = btn.dataset.filter;
+            renderFilters();
+            renderTasks();
+          });
+        });
+      }
+
+      function renderBereichTabs() {
+        bereichTabs.innerHTML = bereiche.map(bereich => `
+          <button type="button" class="tab ${selectedBereich === bereich ? "active" : ""}" data-bereich="${bereich}">
+            ${bereich}
+          </button>
+        `).join("");
+
+        bereichTabs.querySelectorAll(".tab").forEach(btn => {
+          btn.addEventListener("click", function () {
+            selectedBereich = btn.dataset.bereich;
+            renderBereichTabs();
+          });
+        });
+      }
+
+      function login() {
+        if (roleSelect.value === "chef") {
+          if (
+            chefUser.value.trim() !== appData.users.chef.username ||
+            chefPassword.value !== appData.users.chef.password
+          ) {
+            alert("Chef Login ist falsch.");
+            return;
+          }
+          currentUser = { role: "chef", name: appData.users.chef.name };
+        } else {
+          currentUser = { role: "hausmeisterbuero", name: "Hausmeister Büro" };
+        }
+
+        showApp();
+      }
+
+      function logout() {
+        currentUser = null;
+        loginView.classList.remove("hidden");
+        appView.classList.add("hidden");
+      }
+
+      function showApp() {
+        loginView.classList.add("hidden");
+        appView.classList.remove("hidden");
+
+        if (currentUser.role === "chef") {
+          roleBadge.textContent = "Chef";
+          welcomeText.textContent = "Du kannst Aufträge erstellen und sehen, wer den Auftrag übernommen hat.";
+          chefPanel.classList.remove("hidden");
+        } else {
+          roleBadge.textContent = "Hausmeister Büro";
+          welcomeText.textContent = "Bei offenen Aufgaben zuerst einen Mitarbeiter wählen und dann annehmen.";
+          chefPanel.classList.add("hidden");
+        }
+
+        renderTasks();
+      }
+
+      function updateStats() {
+        statAll.textContent = appData.tasks.length;
+        statOpen.textContent = appData.tasks.filter(t => t.status === "offen").length;
+        statAccepted.textContent = appData.tasks.filter(t => t.status === "angenommen").length;
+        statDone.textContent = appData.tasks.filter(t => t.status === "erledigt").length;
+        statClosed.textContent = appData.tasks.filter(t => t.status === "abgeschlossen").length;
+      }
+
+      function getFilteredTasks() {
+        const sorted = [...appData.tasks].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        if (currentFilter === "alle") return sorted;
+        return sorted.filter(task => task.status === currentFilter);
+      }
+
+      function renderWorkerTabs(task) {
+        return `
+          <div class="small" style="margin-top:12px;margin-bottom:8px"><strong>Mitarbeiter wählen</strong></div>
+          <div class="tabs worker-tabs" data-task-id="${task.id}">
+            ${workers.map(name => `
+              <button type="button" class="tab ${task.selected_worker === name ? "active" : ""}" data-worker="${name}">
+                ${name}
+              </button>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      function renderTasks() {
+        updateStats();
+        const tasks = getFilteredTasks();
+
+        if (!tasks.length) {
+          taskList.innerHTML = `<div class="card"><div class="empty">Keine Aufgaben in diesem Filter.</div></div>`;
+          return;
+        }
+
+        taskList.innerHTML = tasks.map(task => {
+          const canAccept = currentUser.role === "hausmeisterbuero" && task.status === "offen";
+          const canComplete = currentUser.role === "hausmeisterbuero" && task.status === "angenommen";
+          const canClose = currentUser.role === "chef" && task.status === "erledigt";
+
+          return `
+            <div class="task" data-task-id="${task.id}">
+              <div class="task-head">
+                <h3 class="task-title">${escapeHtml(task.title)}</h3>
+
+                <div class="meta">
+                  <span><strong>Bereich:</strong> ${escapeHtml(task.bereich || "-")}</span>
+                  <span><strong>Datum:</strong> ${formatDate(task.date)}</span>
+                </div>
+
+                <div class="tag-row">
+                  <span class="pill ${task.priority}">${task.priority.toUpperCase()}</span>
+                  <span class="pill ${task.status}">${task.status.toUpperCase()}</span>
+                </div>
+              </div>
+
+              <div class="task-body">
+                <div class="description">${escapeHtml(task.description)}</div>
+
+                ${task.photo ? `<img class="photo" src="${task.photo}" alt="Aufgabenfoto" data-photo="${task.id}">` : ""}
+
+                <div class="small">
+                  <strong>Übernommen von:</strong>
+                  ${task.accepted_by ? escapeHtml(task.accepted_by) : "noch niemand"}
+                </div>
+
+                ${task.completed_at ? `<div class="small" style="margin-top:6px"><strong>Erledigt:</strong> ${formatDateTime(task.completed_at)}</div>` : ""}
+                ${task.closed_at ? `<div class="small" style="margin-top:6px"><strong>Abgeschlossen:</strong> ${formatDateTime(task.closed_at)}</div>` : ""}
+
+                ${currentUser.role === "chef" ? `
+                  <div class="small" style="margin-top:6px">
+                    <strong>Chef sieht:</strong>
+                    ${task.accepted_by ? `zuständig ist ${escapeHtml(task.accepted_by)}.` : "noch keinen zuständigen Mitarbeiter."}
+                  </div>
+                ` : ""}
+
+                ${canAccept ? renderWorkerTabs(task) : ""}
+
+                <div class="task-actions">
+                  ${canAccept ? `<button type="button" class="accept accept-btn" data-accept="${task.id}">Annehmen</button>` : ""}
+                  ${canComplete ? `<button type="button" class="doneBtn complete-btn" data-complete="${task.id}">Als erledigt melden</button>` : ""}
+                  ${canClose ? `<button type="button" class="closeBtn close-btn" data-close="${task.id}">Als abgeschlossen markieren</button>` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        bindTaskEvents();
+      }
+
+      function bindTaskEvents() {
+        taskList.querySelectorAll(".worker-tabs").forEach(wrapper => {
+          const taskId = wrapper.dataset.taskId;
+          wrapper.querySelectorAll(".tab").forEach(btn => {
+            btn.addEventListener("click", function () {
+              selectWorker(taskId, btn.dataset.worker);
+            });
+          });
+        });
+
+        taskList.querySelectorAll(".accept-btn").forEach(btn => {
+          btn.addEventListener("click", function () {
+            acceptTask(btn.dataset.accept);
+          });
+        });
+
+        taskList.querySelectorAll(".complete-btn").forEach(btn => {
+          btn.addEventListener("click", function () {
+            completeTask(btn.dataset.complete);
+          });
+        });
+
+        taskList.querySelectorAll(".close-btn").forEach(btn => {
+          btn.addEventListener("click", function () {
+            closeTask(btn.dataset.close);
+          });
+        });
+
+        taskList.querySelectorAll("[data-photo]").forEach(img => {
+          img.addEventListener("click", function () {
+            openImageModal(img.getAttribute("src"));
+          });
+        });
+      }
+
+      function selectWorker(id, workerName) {
+        const task = appData.tasks.find(t => t.id === id);
+        if (!task || task.status !== "offen") return;
+        task.selected_worker = workerName;
+        saveData();
+        renderTasks();
+      }
+
+      function acceptTask(id) {
+        const task = appData.tasks.find(t => t.id === id);
+        if (!task || task.status !== "offen" || currentUser.role !== "hausmeisterbuero") return;
+
+        if (!task.selected_worker) {
+          alert("Bitte zuerst einen Mitarbeiter auswählen: Rudi, Nico, Dali oder Mesut.");
+          return;
+        }
+
+        task.status = "angenommen";
+        task.accepted_by = task.selected_worker;
+        saveData();
+        renderTasks();
+      }
+
+      function completeTask(id) {
+        const task = appData.tasks.find(t => t.id === id);
+        if (!task || task.status !== "angenommen" || currentUser.role !== "hausmeisterbuero") return;
+
+        task.status = "erledigt";
+        task.completed_at = new Date().toISOString();
+        saveData();
+        renderTasks();
+      }
+
+      function closeTask(id) {
+        const task = appData.tasks.find(t => t.id === id);
+        if (!task || task.status !== "erledigt" || currentUser.role !== "chef") return;
+
+        task.status = "abgeschlossen";
+        task.closed_at = new Date().toISOString();
+        saveData();
+        renderTasks();
+      }
+
+      async function createTask() {
+        const title = titleInput.value.trim();
+        const priority = priorityInput.value;
+        const date = dateInput.value;
+        const description = descriptionInput.value.trim();
+
+        if (!title || !selectedBereich || !date || !description) {
+          alert("Bitte Titel, Bereich, Datum und Beschreibung ausfüllen.");
+          return;
+        }
+
+        let photo = "";
+        const file = photoInput.files[0];
+
+        if (file) {
+          photo = await readFileAsDataUrl(file);
+        }
+
+        appData.tasks.push({
+          id: createId(),
+          title,
+          bereich: selectedBereich,
+          priority,
+          date,
+          description,
+          photo,
+          status: "offen",
+          accepted_by: "",
+          selected_worker: "",
+          created_at: new Date().toISOString(),
+          completed_at: "",
+          closed_at: ""
+        });
+
+        saveData();
+
+        titleInput.value = "";
+        priorityInput.value = "normal";
+        dateInput.value = "";
+        descriptionInput.value = "";
+        photoInput.value = "";
+        selectedBereich = "";
+
+        renderBereichTabs();
+        renderTasks();
+      }
+
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = e => resolve(e.target.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function resetData() {
+        if (!confirm("Wirklich alle Demo-Daten zurücksetzen?")) return;
+        appData = structuredCloneSafe(defaultData);
+        selectedBereich = "";
+        saveData();
+        renderBereichTabs();
+        renderTasks();
+      }
+
+      function openImageModal(src) {
+        imageModalImg.src = src;
+        imageModal.classList.remove("hidden");
+      }
+
+      function closeImageModal() {
+        imageModal.classList.add("hidden");
+        imageModalImg.src = "";
+      }
+
+      function capitalize(value) {
+        return value.charAt(0).toUpperCase() + value.slice(1);
+      }
+    });
+  </script>
+</body>
+</html>
